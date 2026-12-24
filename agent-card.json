@@ -1,0 +1,92 @@
+{
+  "name": "GLEIF Company & LEI Scraper",
+  "description": "Search the GLEIF database for companies by name or LEI code and get clean legal-entity records: legal name, LEI, status, jurisdiction, legal form, registered and HQ address, plus registration metadata. Fast and reliable via the public GLEIF API, no key. For KYC, AML and B2B data.",
+  "supportedInterfaces": [
+    {
+      "url": "https://apify-gleif-lei-scraper-a2a.example.com/a2a",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "provider": {
+    "organization": "benthepythondev",
+    "url": "https://apify.com/benthepythondev"
+  },
+  "version": "1.0.4",
+  "documentationUrl": "https://apify.com/benthepythondev/gleif-lei-scraper",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "extendedAgentCard": false
+  },
+  "defaultInputModes": [
+    "application/json",
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "application/json",
+    "text/plain"
+  ],
+  "skills": [
+    {
+      "id": "gleif.search_entities",
+      "name": "Search GLEIF legal entities by company name or LEI code",
+      "description": "Search the public GLEIF LEI-records API through the Apify Actor and return one structured row per legal entity. Maps directly to the Apify Actor input schema: searchTerms (company names or 20-character LEI codes, up to 50 entries, default Apple Inc) and maxPerTerm (1 to 200 records per term, default 25). LEIs are detected automatically. Rows carry lei, legal_name, other_names, status, jurisdiction, category, sub_category, legal_form_code, legal_form_other, registered_as, legal_address, headquarters_address, registration_status, initial_registration_date, last_update_date, next_renewal_date, managing_lou, validation_sources, bic, expiration_date, url and query.",
+      "tags": [
+        "gleif",
+        "lei",
+        "legal-entity",
+        "kyc",
+        "aml",
+        "due-diligence",
+        "company-data",
+        "compliance",
+        "business-data",
+        "apify"
+      ],
+      "examples": [
+        "Look up LEI HWUPKR0MPOU8FGXBT394",
+        "Search GLEIF for Apple Inc and Volkswagen AG, 10 per term",
+        "{\"searchTerms\": [\"Apple Inc\"], \"maxPerTerm\": 25}"
+      ],
+      "inputModes": [
+        "application/json",
+        "text/plain"
+      ],
+      "outputModes": [
+        "application/json",
+        "text/plain"
+      ]
+    },
+    {
+      "id": "gleif.entity_summary",
+      "name": "Summarize GLEIF legal-entity results by status, jurisdiction, legal form and country",
+      "description": "Run the same GLEIF search and return deterministic aggregates computed only from the returned rows: entity_count, unique_lei_count, active_count, jurisdiction_count, counts by status, jurisdiction, category, registration status, legal form code, legal-address country and headquarters country, coverage counts for names, addresses, other names, BICs, managing LOUs, registered-as numbers and registration dates, plus the earliest and latest initial registration, last update and next renewal dates. No figure is estimated or invented.",
+      "tags": [
+        "gleif",
+        "lei",
+        "legal-entity",
+        "statistics",
+        "kyc",
+        "aml",
+        "compliance",
+        "jurisdiction",
+        "apify"
+      ],
+      "examples": [
+        "Summarize GLEIF entities for Apple Inc",
+        "LEI stats for Volkswagen AG and Siemens AG, 50 per term",
+        "{\"skill\": \"gleif.entity_summary\", \"searchTerms\": [\"Apple Inc\"], \"maxPerTerm\": 25}"
+      ],
+      "inputModes": [
+        "application/json",
+        "text/plain"
+      ],
+      "outputModes": [
+        "application/json",
+        "text/plain"
+      ]
+    }
+  ],
+  "iconUrl": "https://apify-image-uploads-prod.s3.us-east-1.amazonaws.com/OrNCCV6o1j55LyOTZ-actor-uHtPBgVyWpS0vm2M7-usfbWdJ4yZ-gleif-lei-scraper.png"
+}

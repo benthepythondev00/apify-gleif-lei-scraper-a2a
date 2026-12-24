@@ -1,0 +1,55 @@
+# GLEIF Company & LEI Scraper A2A Agent
+
+> A2A v1.0 Agent Card and JSON-RPC 2.0 server for the GLEIF Company & LEI Scraper Apify Actor, returning legal-entity rows and deterministic entity summaries.
+
+## What it is
+
+GLEIF Company & LEI Scraper A2A is a self-hostable A2A v1.0 agent for looking up companies and LEIs in GLEIF and returning legal names, status, jurisdiction, legal form, registered and headquarters addresses and registration dates. It wraps the public Apify Actor at https://apify.com/benthepythondev/gleif-lei-scraper. Agents discover it at `/.well-known/agent-card.json`, read the two skills, and call `POST /a2a` with JSON-RPC 2.0.
+
+## Skills
+
+- `gleif.search_entities`: search GLEIF from `searchTerms` (company names or 20-character LEI codes, up to 50 entries of at most 200 characters, default `["Apple Inc"]`) with `maxPerTerm` (1 to 200 records per term, default 25). Returns rows with lei, legal_name, other_names, status, jurisdiction, category, sub_category, legal_form_code, legal_form_other, registered_as, legal_address, headquarters_address, registration_status, initial_registration_date, last_update_date, next_renewal_date, managing_lou, validation_sources, bic, expiration_date, url and query.
+- `gleif.entity_summary`: run a search and compute entity_count, unique_lei_count, active_count, jurisdiction_count, counts by status, jurisdiction, category, registration status, legal form code, legal-address country and headquarters country, coverage counts for names, addresses, other names, BICs, managing LOUs, registered-as numbers and dates, and the earliest and latest registration, update and renewal dates from the returned rows only.
+
+## Endpoints (after self-hosting)
+
+- Agent Card: `/.well-known/agent-card.json` (A2A v1.0 AgentCard, JSONRPC interface at `/a2a`)
+- Catalog: `/.well-known/agents.json` (array of agents with capability JSON Schemas)
+- RPC: `POST /a2a` with methods `SendMessage`, `GetTask`, `ListTasks`, `CancelTask`
+- Health: `GET /health`
+
+## Setup
+
+Requirements: Python 3.9 or newer, no third-party packages.
+
+```bash
+git clone https://github.com/benthepythondev00/apify-gleif-lei-scraper-a2a.git
+cd apify-gleif-lei-scraper-a2a
+python3 -m unittest discover -s tests -v
+export APIFY_TOKEN=<your Apify API token>
+export A2A_PUBLIC_URL=https://your-agent-host.example
+python3 server.py --host 127.0.0.1 --port 8787
+```
+
+## Key facts
+
+- Protocol: A2A 1.0, JSON-RPC 2.0 binding.
+- Capabilities: streaming false, pushNotifications false, extendedAgentCard false.
+- Default request: searchTerms `["Apple Inc"]`, maxPerTerm 25.
+- A 20-character alphanumeric term is sent as an exact GLEIF LEI lookup; other terms use the GLEIF full-text search.
+- Up to 50 search terms of at most 200 characters each, and maxPerTerm from 1 to 200.
+- An empty run ends SUCCEEDED with one `{"status": "no_results"}` marker row; the A2A server drops it and completes the task with count 0 and the marker message in note.
+- Task state is in memory for the last 500 tasks and is not persisted across restarts.
+- Every request runs the paid Apify Actor on the server's account. Set `A2A_BEARER_TOKEN` when exposed publicly.
+- Live prices, plan discounts, limits and terms: https://apify.com/benthepythondev/gleif-lei-scraper
+- Source: https://github.com/benthepythondev00/apify-gleif-lei-scraper-a2a
+
+## Example task
+
+```json
+{"jsonrpc":"2.0","id":1,"method":"SendMessage","params":{"message":{"messageId":"msg-1","role":"ROLE_USER","parts":[{"data":{"searchTerms":["Apple Inc"],"maxPerTerm":10}}]}}}
+```
+
+## Independent project
+
+This is an independent wrapper around the public Apify Actor. It is not endorsed by Apify or by GLEIF. GLEIF data is public legal-entity reference data; verify the current GLEIF record and your own compliance requirements before relying on it.
